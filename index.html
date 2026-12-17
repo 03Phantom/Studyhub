@@ -40,24 +40,8 @@
     })();
   </script>
   <style>
-    :root {
-      --bg:#f4f6fb; --surface:#fff; --surface-2:#eef2f8; --glass:rgba(255,255,255,.88);
-      --border:#e2e8f0; --border-strong:#cbd5e1; --text:#0f172a; --muted:#64748b;
-      --primary:#4f46e5; --primary-soft:rgba(79,70,229,.12);
-      --success:#10b981; --success-soft:rgba(16,185,129,.14);
-      --warning:#f59e0b; --warning-soft:rgba(245,158,11,.16);
-      --danger:#ef4444; --danger-soft:rgba(239,68,68,.13);
-      --shadow:0 2px 8px rgba(15,23,42,.06); --nav-h:68px;
-    }
-    [data-theme="dark"] {
-      --bg:#0b1120; --surface:#131c31; --surface-2:#1c2742; --glass:rgba(19,28,49,.88);
-      --border:rgba(148,163,184,.16); --border-strong:rgba(148,163,184,.3);
-      --text:#f8fafc; --muted:#94a3b8; --primary:#6366f1; --primary-soft:rgba(99,102,241,.18);
-      --success:#34d399; --success-soft:rgba(52,211,153,.16);
-      --warning:#fbbf24; --warning-soft:rgba(251,191,36,.16);
-      --danger:#f87171; --danger-soft:rgba(248,113,113,.16);
-      --shadow:0 2px 10px rgba(0,0,0,.28);
-    }
+    :root { --bg:#f4f6fb; --surface:#fff; --surface-2:#eef2f8; --glass:rgba(255,255,255,.88); --border:#e2e8f0; --border-strong:#cbd5e1; --text:#0f172a; --muted:#64748b; --primary:#4f46e5; --primary-soft:rgba(79,70,229,.12); --success:#10b981; --success-soft:rgba(16,185,129,.14); --warning:#f59e0b; --warning-soft:rgba(245,158,11,.16); --danger:#ef4444; --danger-soft:rgba(239,68,68,.13); --shadow:0 2px 8px rgba(15,23,42,.06); --nav-h:68px; }
+    [data-theme="dark"] { --bg:#0b1120; --surface:#131c31; --surface-2:#1c2742; --glass:rgba(19,28,49,.88); --border:rgba(148,163,184,.16); --border-strong:rgba(148,163,184,.3); --text:#f8fafc; --muted:#94a3b8; --primary:#6366f1; --primary-soft:rgba(99,102,241,.18); --success:#34d399; --success-soft:rgba(52,211,153,.16); --warning:#fbbf24; --warning-soft:rgba(251,191,36,.16); --danger:#f87171; --danger-soft:rgba(248,113,113,.16); --shadow:0 2px 10px rgba(0,0,0,.28); }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.45; overflow-x:hidden; min-height:100dvh; }
     button,input { font-family:inherit; font-size:inherit; color:inherit; touch-action:manipulation; }
@@ -162,4 +146,921 @@
     .cp-full { background:var(--success-soft); color:var(--success); }
     .cp-mid { background:var(--primary-soft); color:var(--primary); }
     .cp-low { background:var(--warning-soft); color:var(--warning); }
-    .cp-zero { background:var(--surface-2); color:var(--muted);
+    .cp-zero { background:var(--surface-2); color:var(--muted); }
+    .mod-dot { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:8px; font-size:12px; font-weight:800; }
+    .md-completed { background:var(--success-soft); color:var(--success); }
+    .md-in_progress { background:var(--warning-soft); color:var(--warning); }
+    .md-not_started { background:var(--surface-2); color:var(--muted); }
+
+    .search-box { position:relative; display:flex; align-items:center; }
+    .search-icon { position:absolute; left:14px; color:var(--muted); pointer-events:none; }
+    .input { width:100%; height:44px; border-radius:13px; border:1px solid var(--border); background:var(--surface); padding:0 14px; outline:none; }
+    .input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft); }
+    .search-input { padding-left:40px; padding-right:38px; }
+    .clear-btn { position:absolute; right:10px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:var(--muted); background:var(--surface-2); }
+
+    .pdf-group-head { display:flex; align-items:center; justify-content:space-between; padding:4px 2px; margin-top:4px; }
+    .pdf-card { display:flex; flex-direction:column; gap:10px; }
+    .pdf-badges { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+    .tag-pill { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; }
+    .tag-Notes { background:rgba(99,102,241,.14); color:#4f46e5; }
+    [data-theme="dark"] .tag-Notes { color:#818cf8; }
+    .tag-Question-Bank { background:rgba(245,158,11,.16); color:#d97706; }
+    [data-theme="dark"] .tag-Question-Bank { color:#fbbf24; }
+    .tag-Lab-Manual { background:rgba(6,182,212,.16); color:#0891b2; }
+    [data-theme="dark"] .tag-Lab-Manual { color:#22d3ee; }
+    .tag-Past-Papers { background:rgba(16,185,129,.16); color:#059669; }
+    [data-theme="dark"] .tag-Past-Papers { color:#34d399; }
+    .pdf-title { font-weight:750; font-size:15.5px; line-height:1.3; }
+    .pdf-note { font-size:13px; color:var(--muted); }
+    .pdf-actions { display:flex; gap:8px; margin-top:2px; }
+
+    .btn { height:42px; padding:0 16px; border-radius:12px; font-weight:650; font-size:13.5px; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; transition:transform .12s; }
+    .btn:active { transform:scale(.96); }
+    .btn:disabled { opacity:.6; pointer-events:none; }
+    .btn-sm { height:36px; padding:0 12px; font-size:12.5px; }
+    .btn-primary { background:var(--primary); color:#fff; box-shadow:0 4px 14px rgba(79,70,229,.3); }
+    .btn-soft { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-danger { background:var(--danger-soft); color:var(--danger); }
+    .btn-block { width:100%; }}
+
+    .file-drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:2px dashed var(--border-strong); border-radius:15px; padding:18px 14px; background:var(--surface-2); text-align:center; cursor:pointer; transition:border-color .15s; }
+    .file-drop.has-file { border-color:var(--success); background:var(--success-soft); }
+    .mode-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--surface-2); padding:4px; border-radius:12px; margin-bottom:14px; }
+    .mode-tab { height:36px; border-radius:9px; font-size:13px; font-weight:700; color:var(--muted); }
+    .mode-tab.active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+
+    .fab { position:fixed; right:18px; bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index:25; height:52px; padding:0 20px; border-radius:999px; background:linear-gradient(135deg,#4f46e5,#6366f1); color:#fff; font-weight:750; font-size:14px; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(79,70,229,.45); }
+    .fab:active { transform:scale(.94); }
+
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:35; background:var(--glass); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-top:1px solid var(--border); padding-bottom:env(safe-area-inset-bottom); }
+    .bottom-nav-inner { max-width:640px; margin:0 auto; height:var(--nav-h); display:grid; grid-template-columns:repeat(4,1fr); }
+    .nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--muted); font-size:11px; font-weight:650; }
+    .nav-item.active { color:var(--primary); }
+    .nav-pill { width:48px; height:28px; border-radius:999px; display:grid; place-items:center; }
+    .nav-item.active .nav-pill { background:var(--primary-soft); }
+
+    .auth-screen { min-height:100dvh; display:flex; flex-direction:column; justify-content:center; padding:24px 18px; max-width:440px; margin:0 auto; gap:16px; }
+    .auth-hero { text-align:center; margin-bottom:4px; }
+    .auth-logo { width:64px; height:64px; margin:0 auto 12px; border-radius:20px; background:linear-gradient(135deg,#4f46e5,#7c3aed); display:grid; place-items:center; color:#fff; box-shadow:0 10px 26px rgba(79,70,229,.38); }
+    .google-btn { height:48px; width:100%; border-radius:13px; background:#fff; color:#1f2937; border:1px solid #cbd5e1; font-weight:700; font-size:14.5px; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    .google-btn:active { transform:scale(.98); }
+    .divider { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; margin:14px 0; }
+    .divider::before,.divider::after { content:""; flex:1; height:1px; background:var(--border); }
+    .alert-banner { padding:12px 14px; border-radius:13px; font-size:13px; line-height:1.45; }
+    .alert-warn { background:var(--warning-soft); border:1px solid rgba(245,158,11,.35); }
+    .alert-err { background:var(--danger-soft); border:1px solid rgba(239,68,68,.35); color:var(--danger); }
+
+    .modal-backdrop { position:fixed; inset:0; z-index:60; background:rgba(2,6,23,.62); backdrop-filter:blur(4px); display:flex; align-items:flex-end; justify-content:center; }
+    .sheet { width:100%; max-width:640px; max-height:92dvh; overflow-y:auto; background:var(--surface); border-top-left-radius:24px; border-top-right-radius:24px; padding:18px 18px calc(22px + env(safe-area-inset-bottom)); animation:sheetUp .2s ease-out; }
+    .sheet-full { height:94dvh; display:flex; flex-direction:column; padding:14px 14px calc(14px + env(safe-area-inset-bottom)); }
+    @keyframes sheetUp { from { transform:translateY(24px); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+    .sheet-handle { width:40px; height:4px; border-radius:999px; background:var(--border-strong); margin:0 auto 14px; flex-shrink:0; }
+    .sheet-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .sheet-title { font-weight:750; font-size:16.5px; }
+    .field { display:flex; flex-direction:column; gap:6px; margin-bottom:13px; }
+    .field label { font-size:12.5px; font-weight:700; color:var(--muted); }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .stat-box { background:var(--surface-2); padding:12px; border-radius:13px; }
+    .stat-num { font-size:22px; font-weight:800; }
+    .stat-lbl { font-size:12px; color:var(--muted); }
+
+    .setting-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); gap:12px; }
+    .setting-row:last-child { border-bottom:none; }
+    .switch { width:50px; height:28px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border-strong); position:relative; transition:background .2s; flex-shrink:0; }
+    .switch.on { background:var(--primary); border-color:var(--primary); }
+    .switch::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+    .switch.on::after { transform:translateX(22px); }
+
+    .toast { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:90; background:#0f172a; color:#f8fafc; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:650; box-shadow:0 10px 25px rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.12); max-width:calc(100vw - 32px); text-align:center; }
+    .pdf-frame-wrap { flex:1; position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--surface-2); }
+    .pdf-frame { width:100%; height:100%; border:none; }
+    .frame-loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--muted); pointer-events:none; }
+    .spinner { width:30px; height:30px; border:3px solid var(--border-strong); border-top-color:var(--primary); border-radius:50%; animation:spin .75s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .empty-state { text-align:center; padding:36px 20px; color:var(--muted); }
+
+    .sub-PSC { background:rgba(99,102,241,.14); color:#6366f1; }
+    .sub-BEE { background:rgba(245,158,11,.15); color:#d97706; }
+    .sub-PHY { background:rgba(6,182,212,.15); color:#0891b2; }
+    .sub-MATH { background:rgba(168,85,247,.15); color:#9333ea; }
+    .sub-DTI { background:rgba(16,185,129,.15); color:#059669; }
+    [data-theme="dark"] .sub-PSC { color:#818cf8; }
+    [data-theme="dark"] .sub-BEE { color:#fbbf24; }
+    [data-theme="dark"] .sub-PHY { color:#22d3ee; }
+    [data-theme="dark"] .sub-MATH { color:#c084fc; }
+    [data-theme="dark"] .sub-DTI { color:#34d399; }
+  </style>
+</head>
+<body>
+  <div id="screen-loading" style="min-height:100dvh;display:grid;place-items:center;">
+    <div style="text-align:center;"><div class="spinner" style="margin:0 auto 12px;"></div><div style="font-size:13.5px;color:var(--muted);font-weight:600;">Loading StudyHub...</div></div>
+  </div>
+
+  <div id="screen-setup" class="auth-screen hidden">
+    <div class="card">
+      <div style="font-weight:800;font-size:18px;margin-bottom:8px;">Almost Ready! Finish Config</div>
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px;">Paste your Admin Gmail into <code>APP_CONFIG</code> at the top of <code>index.html</code>.</p>
+      <div class="alert-banner alert-warn">Edit <code>index.html</code> on GitHub, commit changes, wait 60 seconds, and refresh.</div>
+    </div>
+  </div>
+
+  <div id="screen-auth" class="auth-screen hidden">
+    <div class="auth-hero">
+      <div class="auth-logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+      <h1 id="auth-group-title" style="margin:0;font-size:24px;font-weight:800;">Exam Squad</h1>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">Track modules live &amp; access all exam PDFs in one place</p>
+    </div>
+
+    <div id="webview-warning" class="alert-banner alert-warn hidden">
+      <strong>Opened inside WhatsApp / In-App Browser?</strong><br/>Google Sign-In may be blocked here. Tap <strong>⋮</strong> (or Share) &rarr; <strong>Open in Chrome / Safari</strong>, or sign in with Email below.
+    </div>
+
+    <div class="card">
+      <button id="btn-google-signin" class="google-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+        Continue with Google
+      </button>
+      <div class="divider">or sign in with email</div>
+      <form id="email-auth-form">
+        <div id="auth-name-wrap" class="field hidden"><label for="auth-name">Your Name</label><input id="auth-name" class="input" type="text" placeholder="e.g. Rohan Verma" autocomplete="name" /></div>
+        <div class="field"><label for="auth-email">Email</label><input id="auth-email" class="input" type="email" placeholder="friend@gmail.com" required autocomplete="email" /></div>
+        <div class="field"><label for="auth-pass">Password</label><input id="auth-pass" class="input" type="password" placeholder="At least 6 characters" required autocomplete="current-password" /></div>
+        <div id="auth-error" class="alert-banner alert-err hidden" style="margin-bottom:12px;"></div>
+        <button id="btn-email-submit" class="btn btn-primary btn-block" type="submit">Sign In with Email</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;">
+        <button id="btn-toggle-auth-mode" type="button" style="color:var(--primary);font-weight:700;">New? Create account</button>
+        <button id="btn-forgot-pass" type="button" style="color:var(--muted);font-weight:600;">Forgot password?</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <div style="min-width:0;">
+          <div id="header-group-name" class="brand-title">Exam Squad</div>
+          <div class="brand-sub"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Live Sync</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="header-admin-badge" class="badge-admin hidden">ADMIN</span>
+        <button id="btn-header-theme" class="icon-btn" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="tab-home"></section>
+      <section id="tab-team" class="hidden"></section>
+      <section id="tab-pdfs" class="hidden"></section>
+      <section id="tab-profile" class="hidden"></section>
+    </main>
+
+    <button id="btn-fab-add-pdf" class="fab hidden" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add PDF
+    </button>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" data-tab="home" type="button"><span class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+        <button class="nav-item" data-tab="team" type="button"><span class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Team</button>
+        <button class="nav-item" data-tab="pdfs" type="button"><span class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>PDFs</button>
+        <button class="nav-item" data-tab="profile" type="button"><span class="nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>Profile</button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+  <div id="toast-root" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const SUBJECTS = [
+      { code: "PSC",  name: "Problem Solving & C" },
+      { code: "BEE",  name: "Basic Electrical Engg" },
+      { code: "PHY",  name: "Engineering Physics" },
+      { code: "MATH", name: "Engineering Math" },
+      { code: "DTI",  name: "Design Thinking & Innovation" }
+    ];
+    const MODULES = ["1", "2", "3", "4", "5"];
+    const STATUSES = ["not_started", "in_progress", "completed"];
+    const STATUS_LABEL = { not_started: "Not Started", in_progress: "In Progress", completed: "Completed" };
+    const PDF_TAGS = ["Notes", "Question Bank", "Lab Manual", "Past Papers"];
+
+    const ICON = {
+      sun: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      check: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      clock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 5v7l4 2"/></svg>`,
+      eye: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      dl: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      trash: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`
+    };
+
+    const cfg = window.APP_CONFIG || {};
+    const ADMIN_EMAIL = String(cfg.adminEmail || "").trim().toLowerCase();
+    const UPLOAD_URL = String(cfg.uploadScriptUrl || "").trim();
+    const HAS_UPLOADER = Boolean(UPLOAD_URL && UPLOAD_URL.startsWith("https://script.google.com/"));
+    const GROUP_NAME = String(cfg.studyGroupName || "Exam Squad");
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const getTheme = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+
+    function showToast(msg) {
+      const el = $("toast-root"); el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("studyhub_theme", theme);
+      const m = $("meta-theme-color");
+      if (m) m.setAttribute("content", theme === "dark" ? "#0b1120" : "#f4f6fb");
+      $("btn-header-theme").innerHTML = theme === "dark" ? ICON.sun : ICON.moon;
+      if (state.activeTab === "profile") renderProfile();
+    }
+
+    function defaultProgress() {
+      const p = {};
+      SUBJECTS.forEach(s => { p[s.code] = {}; MODULES.forEach(m => p[s.code][m] = "not_started"); });
+      return p;
+    }
+
+    function getStatus(progress, sub, mod) {
+      const v = progress?.[sub]?.[mod];
+      return STATUSES.includes(v) ? v : "not_started";
+    }
+
+    function countStats(progress, filterSub = "ALL") {
+      const subs = filterSub === "ALL" ? SUBJECTS : SUBJECTS.filter(s => s.code === filterSub);
+      let done = 0, doing = 0, todo = 0;
+      subs.forEach(s => MODULES.forEach(m => {
+        const st = getStatus(progress, s.code, m);
+        if (st === "completed") done++; else if (st === "in_progress") doing++; else todo++;
+      }));
+      const total = subs.length * MODULES.length;
+      return { done, doing, todo, total, pct: total ? Math.round((done / total) * 100) : 0, doingPct: total ? Math.round((doing / total) * 100) : 0 };
+    }
+
+    function chipRow(attr, active, allLabel, items) {
+      const allBtn = allLabel ? `<button class="chip ${active === "ALL" ? "active" : ""}" ${attr}="ALL" type="button">${allLabel}</button>` : "";
+      return `<div class="chip-scroll">${allBtn}${items.map(i => `<button class="chip ${active === i.val ? "active" : ""}" ${attr}="${esc(i.val)}" type="button">${esc(i.label)}</button>`).join("")}</div>`;
+    }
+
+    function avatarHtml(m, size = 38) {
+      if (m.photoURL && /^https:\/\//.test(m.photoURL)) {
+        return `<div class="avatar" style="width:${size}px;height:${size}px;"><img src="${esc(m.photoURL)}" alt="${esc(m.name)}" referrerpolicy="no-referrer"/></div>`;
+      }
+      const pts = String(m.name || "U").trim().split(/\s+/);
+      return `<div class="avatar" style="width:${size}px;height:${size}px;">${esc(((pts[0]?.[0]||"")+(pts[1]?.[0]||"")).toUpperCase()||"U")}</div>`;
+    }
+
+    function parsePdfUrl(rawInput) {
+      const raw = String(rawInput || "").trim();
+      let url;
+      try { url = new URL(raw); } catch { return { error: "Please enter a valid https:// link." }; }
+      if (url.protocol !== "https:") return { error: "Link must start with https://" };
+      if (url.pathname.includes("/folders/")) return { error: "That's a Drive folder link. Open the PDF file and copy the file link instead." };
+      const patterns = [/\/file\/d\/([a-zA-Z0-9_-]{10,})/, /\/document\/d\/([a-zA-Z0-9_-]{10,})/, /[?&]id=([a-zA-Z0-9_-]{10,})/];
+      let driveId = "";
+      for (const re of patterns) { const m = raw.match(re); if (m) { driveId = m[1]; break; } }
+      return driveId
+        ? { type:"drive", driveId, rawUrl:raw, previewUrl:`https://drive.google.com/file/d/${driveId}/preview`, downloadUrl:`https://drive.google.com/uc?export=download&id=${driveId}` }
+        : { type:"direct", driveId:"", rawUrl:raw, previewUrl:`https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(raw)}`, downloadUrl:raw };
+    }
+
+    function formatDate(ts) {
+      if (!ts) return "Just now";
+      return (ts.toDate ? ts.toDate() : new Date(ts)).toLocaleDateString(undefined, { month:"short", day:"numeric" });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(",")[1]);
+        r.onerror = () => reject(new Error("Could not read file from iPad."));
+        r.readAsDataURL(file);
+      });
+    }
+
+    const state = {
+      user:null, isAdmin:false, activeTab:"home", homeSubjectFilter:"ALL", openSubjects:new Set(["PSC"]),
+      teamSubjectFilter:"ALL", pdfSearch:"", pdfSubjectFilter:"ALL", pdfTagFilter:"ALL",
+      members:[], pdfs:[], syllabus:{}, authRegisterMode:false, deferredInstallPrompt:null, unsubs:[]
+    };
+
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); state.deferredInstallPrompt = e; if (state.activeTab === "profile") renderProfile(); });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+    $("auth-group-title").textContent = GROUP_NAME;
+    $("header-group-name").textContent = GROUP_NAME;
+    $("btn-header-theme").innerHTML = getTheme() === "dark" ? ICON.sun : ICON.moon;
+    if (/WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger|; wv\)/i.test(navigator.userAgent)) $("webview-warning").classList.remove("hidden");
+
+    if (!cfg.firebase?.apiKey || cfg.firebase.apiKey.includes("PASTE_")) {
+      $("screen-loading").classList.add("hidden");
+      $("screen-setup").classList.remove("hidden");
+      throw new Error("APP_CONFIG not configured.");
+    }
+
+    const app = initializeApp(cfg.firebase);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    function showAuthError(err) {
+      const box = $("auth-error");
+      const map = {
+        "auth/popup-blocked": "Popup blocked by browser. Tap Allow if asked, open in Chrome/Safari, or sign in with Email below.",
+        "auth/popup-closed-by-user": "Sign-in window closed. Please try again.",
+        "auth/unauthorized-domain": "Domain not authorized! Add this domain in Firebase > Authentication > Settings > Authorized domains.",
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/wrong-password": "Incorrect email or password.",
+        "auth/email-already-in-use": "Email already registered. Switch to Sign In or tap Continue with Google.",
+        "auth/weak-password": "Password must be at least 6 characters."
+      };
+      box.textContent = map[err?.code] || err?.message || "Something went wrong.";
+      box.classList.remove("hidden");
+    }
+
+    $("btn-google-signin").onclick = async () => { $("auth-error").classList.add("hidden"); try { await signInWithPopup(auth, googleProvider); } catch (e) { showAuthError(e); } };
+    $("btn-toggle-auth-mode").onclick = () => {
+      state.authRegisterMode = !state.authRegisterMode;
+      $("auth-error").classList.add("hidden");
+      $("auth-name-wrap").classList.toggle("hidden", !state.authRegisterMode);
+      $("auth-name").required = state.authRegisterMode;
+      $("btn-email-submit").textContent = state.authRegisterMode ? "Create Account" : "Sign In with Email";
+      $("btn-toggle-auth-mode").textContent = state.authRegisterMode ? "Already have an account? Sign in" : "New? Create account";
+    };
+    $("email-auth-form").onsubmit = async (e) => {
+      e.preventDefault(); $("auth-error").classList.add("hidden");
+      const email = $("auth-email").value.trim(), pass = $("auth-pass").value, name = $("auth-name").value.trim();
+      const btn = $("btn-email-submit"); btn.disabled = true;
+      try {
+        if (state.authRegisterMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          await syncUserProfile(cred.user, name);
+        } else await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) { showAuthError(err); } finally { btn.disabled = false; }
+    };
+    $("btn-forgot-pass").onclick = async () => {
+      const email = $("auth-email").value.trim();
+      if (!email) return showAuthError({ message: "Type your email above first, then tap Forgot password." });
+      try { await sendPasswordResetEmail(auth, email); showToast("Password reset email sent!"); } catch (e) { showAuthError(e); }
+    };
+
+    async function syncUserProfile(user, fallbackName = "") {
+      const ref = doc(db, "users", user.uid), snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, { uid:user.uid, name:fallbackName || user.displayName || (user.email ? user.email.split("@")[0] : "Student"), email:user.email || "", photoURL:user.photoURL || "", progress:defaultProgress(), updatedAt:serverTimestamp() });
+      } else {
+        const d = snap.data(), patch = {};
+        if (!d.name && (fallbackName || user.displayName)) patch.name = fallbackName || user.displayName;
+        if (!d.photoURL && user.photoURL) patch.photoURL = user.photoURL;
+        if (!d.email && user.email) patch.email = user.email;
+        if (!d.progress) patch.progress = defaultProgress();
+        if (Object.keys(patch).length) await setDoc(ref, patch, { merge: true });
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      state.unsubs.forEach(u => u()); state.unsubs = [];
+      $("screen-loading").classList.add("hidden");
+      if (!user) {
+        state.user = null; state.isAdmin = false;
+        $("screen-app").classList.add("hidden"); $("screen-auth").classList.remove("hidden"); return;
+      }
+      state.user = user;
+      state.isAdmin = Boolean(ADMIN_EMAIL && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+      $("screen-auth").classList.add("hidden"); $("screen-app").classList.remove("hidden");
+      $("header-admin-badge").classList.toggle("hidden", !state.isAdmin);
+      updateFabVisibility();
+      try { await syncUserProfile(user); } catch (e) {}
+
+      state.unsubs.push(
+        onSnapshot(collection(db, "users"), snap => {
+          state.members = snap.docs.map(d => {
+            const x = d.data();
+            return { uid:d.id, name:x.name || (x.email ? x.email.split("@")[0] : "Student"), email:x.email || "", photoURL:x.photoURL || "", progress:x.progress || defaultProgress() };
+          });
+          $("sync-dot").style.background = "var(--success)"; $("sync-label").textContent = "Live Sync";
+          renderActiveViews();
+        }, err => { $("sync-dot").style.background = "var(--warning)"; $("sync-label").textContent = "Reconnecting..."; showToast("Sync error: " + err.message); }),
+        onSnapshot(query(collection(db, "pdfs"), orderBy("createdAt", "desc")), snap => {
+          state.pdfs = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+          if (state.activeTab === "pdfs") renderPdfs();
+        }, () => {}),
+        onSnapshot(doc(db, "config", "syllabus"), d => {
+          state.syllabus = d.exists() ? d.data() : {};
+          if (state.activeTab === "home") renderHome();
+        }, () => {})
+      );
+      renderActiveViews();
+    });
+
+    const getMe = () => state.members.find(m => m.uid === state.user?.uid) || { uid:state.user?.uid, name:state.user?.displayName || "Me", email:state.user?.email || "", photoURL:state.user?.photoURL || "", progress:defaultProgress() };
+    const updateFabVisibility = () => $("btn-fab-add-pdf").classList.toggle("hidden", !(state.isAdmin && state.activeTab === "pdfs"));
+
+    $("btn-header-theme").onclick = () => setTheme(getTheme() === "dark" ? "light" : "dark");
+    document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => {
+      state.activeTab = b.dataset.tab;
+      document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === b));
+      ["home", "team", "pdfs", "profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== state.activeTab));
+      updateFabVisibility(); renderActiveViews(); window.scrollTo({ top:0, behavior:"instant" });
+    });
+
+    function renderActiveViews() {
+      if (!state.user) return;
+      ({ home:renderHome, team:renderTeam, pdfs:renderPdfs, profile:renderProfile })[state.activeTab]?.();
+    }
+
+    async function updateModuleStatus(sub, mod, nextStatus) {
+      const me = getMe();
+      if (!me.progress) me.progress = defaultProgress();
+      if (!me.progress[sub]) me.progress[sub] = {};
+      const prev = getStatus(me.progress, sub, mod);
+      if (prev === nextStatus) return;
+      me.progress[sub][mod] = nextStatus; renderHome();
+      try {
+        await setDoc(doc(db, "users", state.user.uid), { progress:{ [sub]:{ [mod]:nextStatus } }, updatedAt:serverTimestamp() }, { merge:true });
+      } catch (err) {
+        me.progress[sub][mod] = prev; renderHome(); showToast("Could not save: " + err.message);
+      }
+    }
+
+    function renderHome() {
+      const me = getMe(), ov = countStats(me.progress), r = 38, circ = 2 * Math.PI * r;
+      const doneLen = (ov.pct / 100) * circ, doingLen = (ov.doingPct / 100) * circ;
+      const mood = ov.pct === 100 ? "Exam Ready!" : ov.pct >= 60 ? "Strong momentum" : ov.pct >= 25 ? "Keep going!" : "Let's crush this";
+      const subs = state.homeSubjectFilter === "ALL" ? SUBJECTS : SUBJECTS.filter(s => s.code === state.homeSubjectFilter);
+
+      const c = $("tab-home");
+      c.innerHTML = `
+        <div class="card hero-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 92 92">
+              <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="9"/>
+              <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--warning)" stroke-width="9" stroke-dasharray="${doingLen} ${circ}" stroke-dashoffset="${-doneLen}" stroke-linecap="round"/>
+              <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--success)" stroke-width="9" stroke-dasharray="${doneLen} ${circ}" stroke-linecap="round"/>
+            </svg>
+            <div class="ring-center"><span class="ring-pct">${ov.pct}%</span><span class="ring-label">Done</span></div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="hero-title">Hi, ${esc(me.name.split(" ")[0])} &middot; ${mood}</div>
+            <div class="hero-sub">${ov.done} of ${ov.total} modules completed</div>
+            <div class="stat-pills">
+              <span class="stat-pill pill-done">${ov.done} Done</span>
+              <span class="stat-pill pill-doing">${ov.doing} Doing</span>
+              <span class="stat-pill pill-todo">${ov.todo} Left</span>
+            </div>
+          </div>
+        </div>
+        ${chipRow("data-sub", state.homeSubjectFilter, "All Subjects", SUBJECTS.map(s => ({ val:s.code, label:s.code })))}
+        ${subs.map(s => {
+          const st = countStats(me.progress, s.code);
+          const isOpen = state.homeSubjectFilter !== "ALL" || state.openSubjects.has(s.code);
+          return `<div class="card subject-card ${isOpen ? "open" : ""}">
+            <button class="subject-header" data-toggle-sub="${s.code}" type="button">
+              <div class="subj-badge sub-${s.code}">${s.code}</div>
+              <div class="subj-info">
+                <div class="subj-top"><div class="subj-name">${s.code} <span class="subj-full">${esc(s.name)}</span></div><div class="subj-count">${st.done}/5</div></div>
+                <div class="bar-track"><div class="bar-done" style="width:${st.pct}%"></div><div class="bar-doing" style="width:${st.doingPct}%"></div></div>
+              </div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="modules-list">
+              ${MODULES.map(m => {
+                const status = getStatus(me.progress, s.code, m);
+                const subText = state.syllabus?.[s.code]?.[m] || STATUS_LABEL[status];
+                return `<div class="module-row">
+                  <div class="mod-main">
+                    <button class="mod-check" data-cycle-sub="${s.code}" data-cycle-mod="${m}" data-status="${status}" type="button" aria-label="Toggle ${s.code} Module ${m}">${status === "completed" ? ICON.check : status === "in_progress" ? ICON.clock : ""}</button>
+                    <div><div class="mod-title">Module ${m}</div><div class="mod-subtitle">${esc(subText)}</div></div>
+                  </div>
+                  <div class="status-seg">${STATUSES.map(opt => `<button class="seg-btn ${status === opt ? "active" : ""}" data-val="${opt}" data-set-sub="${s.code}" data-set-mod="${m}" type="button">${STATUS_LABEL[opt]}</button>`).join("")}</div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("")}`;
+
+      c.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { state.homeSubjectFilter = b.dataset.sub; renderHome(); });
+      c.querySelectorAll("[data-toggle-sub]").forEach(b => b.onclick = () => {
+        const k = b.dataset.toggleSub; state.openSubjects.has(k) ? state.openSubjects.delete(k) : state.openSubjects.add(k); renderHome();
+      });
+      c.querySelectorAll("[data-cycle-sub]").forEach(b => b.onclick = () => {
+        const curr = getStatus(getMe().progress, b.dataset.cycleSub, b.dataset.cycleMod);
+        updateModuleStatus(b.dataset.cycleSub, b.dataset.cycleMod, curr === "not_started" ? "in_progress" : curr === "in_progress" ? "completed" : "not_started");
+      });
+      c.querySelectorAll("[data-set-sub]").forEach(b => b.onclick = () => updateModuleStatus(b.dataset.setSub, b.dataset.setMod, b.dataset.val));
+    }
+
+    function renderTeam() {
+      const sf = state.teamSubjectFilter;
+      const ranked = state.members.map(m => ({ ...m, stats: countStats(m.progress, sf) }))
+        .sort((a, b) => (b.stats.done - a.stats.done) || (b.stats.doing - a.stats.doing) || a.name.localeCompare(b.name));
+      const medals = ["🥇", "🥈", "🥉"];
+
+      const c = $("tab-team");
+      c.innerHTML = `
+        ${chipRow("data-tsub", sf, "All Subjects", SUBJECTS.map(s => ({ val:s.code, label:s.code })))}
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title">Leaderboard ${sf === "ALL" ? "(Overall)" : `(${sf})`}</div>
+            <div class="sec-hint">${ranked.length} ${ranked.length === 1 ? "member" : "members"} &middot; Tap to view</div>
+          </div>
+          <div class="lb-list">
+            ${ranked.map((m, i) => {
+              const isMe = m.uid === state.user.uid;
+              return `<button class="lb-row ${isMe ? "is-me" : ""}" data-inspect-uid="${esc(m.uid)}" type="button">
+                <div class="lb-rank">${i < 3 ? medals[i] : `#${i + 1}`}</div>
+                ${avatarHtml(m, 38)}
+                <div class="lb-body">
+                  <div class="lb-name-row"><div class="lb-name">${esc(m.name)}${isMe ? `<span class="you-tag">YOU</span>` : ""}</div><div class="lb-score">${m.stats.pct}%</div></div>
+                  <div class="bar-track"><div class="bar-done" style="width:${m.stats.pct}%"></div><div class="bar-doing" style="width:${m.stats.doingPct}%"></div></div>
+                  <div class="lb-sub">${m.stats.done}/${m.stats.total} done &middot; ${m.stats.doing} in progress</div>
+                </div>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title">Team Matrix ${sf === "ALL" ? "(Member &times; Subject)" : `(${sf} Modules)`}</div>
+            <div class="sec-hint">Swipe &harr;</div>
+          </div>
+          <div class="table-wrap">
+            <table class="matrix">
+              <thead><tr><th>Member</th>${sf === "ALL" ? SUBJECTS.map(s => `<th>${s.code}</th>`).join("") + `<th>Total</th>` : MODULES.map(m => `<th>M${m}</th>`).join("") + `<th>Done</th>`}</tr></thead>
+              <tbody>
+                ${ranked.map(m => {
+                  const star = m.uid === state.user.uid ? " ★" : "";
+                  if (sf === "ALL") {
+                    return `<tr data-inspect-uid="${esc(m.uid)}"><td>${esc(m.name)}${star}</td>${SUBJECTS.map(s => {
+                      const st = countStats(m.progress, s.code);
+                      const cls = st.done === 5 ? "cp-full" : st.done >= 3 ? "cp-mid" : (st.done > 0 || st.doing > 0) ? "cp-low" : "cp-zero";
+                      return `<td><span class="cell-pill ${cls}">${st.done}/5</span></td>`;
+                    }).join("")}<td><strong>${m.stats.pct}%</strong></td></tr>`;
+                  }
+                  return `<tr data-inspect-uid="${esc(m.uid)}"><td>${esc(m.name)}${star}</td>${MODULES.map(mod => {
+                    const st = getStatus(m.progress, sf, mod);
+                    return `<td><span class="mod-dot md-${st}">${st === "completed" ? "✓" : st === "in_progress" ? "◐" : "–"}</span></td>`;
+                  }).join("")}<td><strong>${m.stats.done}/5</strong></td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      c.querySelectorAll("[data-tsub]").forEach(b => b.onclick = () => { state.teamSubjectFilter = b.dataset.tsub; renderTeam(); });
+      c.querySelectorAll("[data-inspect-uid]").forEach(b => b.onclick = () => openMemberModal(b.dataset.inspectUid));
+    }
+
+    function getFilteredPdfs() {
+      const q = state.pdfSearch.trim().toLowerCase();
+      return state.pdfs.filter(p =>
+        (state.pdfSubjectFilter === "ALL" || p.subject === state.pdfSubjectFilter) &&
+        (state.pdfTagFilter === "ALL" || p.tag === state.pdfTagFilter) &&
+        (!q || `${p.title} ${p.subject} ${p.tag} ${p.note || ""}`.toLowerCase().includes(q))
+      );
+    }
+
+    function renderPdfs() {
+      const c = $("tab-pdfs");
+      c.innerHTML = `
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="pdf-search-input" class="input search-input" type="search" placeholder="Search notes, question banks, papers..." value="${esc(state.pdfSearch)}" />
+          ${state.pdfSearch ? `<button id="btn-clear-search" class="clear-btn" type="button">&times;</button>` : ""}
+        </div>
+        ${chipRow("data-psub", state.pdfSubjectFilter, "All Subjects", SUBJECTS.map(s => ({ val:s.code, label:s.code })))}
+        ${chipRow("data-ptag", state.pdfTagFilter, "All Tags", PDF_TAGS.map(t => ({ val:t, label:t })))}
+        <div id="pdf-list-wrap" style="display:flex;flex-direction:column;gap:12px;">${renderPdfListHtml(getFilteredPdfs())}</div>`;
+
+      $("pdf-search-input").oninput = e => { state.pdfSearch = e.target.value; $("pdf-list-wrap").innerHTML = renderPdfListHtml(getFilteredPdfs()); wirePdfCardEvents(); };
+      if ($("btn-clear-search")) $("btn-clear-search").onclick = () => { state.pdfSearch = ""; renderPdfs(); };
+      c.querySelectorAll("[data-psub]").forEach(b => b.onclick = () => { state.pdfSubjectFilter = b.dataset.psub; renderPdfs(); });
+      c.querySelectorAll("[data-ptag]").forEach(b => b.onclick = () => { state.pdfTagFilter = b.dataset.ptag; renderPdfs(); });
+      wirePdfCardEvents();
+    }
+
+    function pdfCardHtml(p) {
+      return `<div class="card pdf-card">
+        <div class="pdf-badges">
+          <span class="tag-pill sub-${esc(p.subject)}">${esc(p.subject)}</span>
+          <span class="tag-pill tag-${esc(String(p.tag || "Notes").replace(/\s+/g, "-"))}">${esc(p.tag)}</span>
+          <span style="margin-left:auto;font-size:11.5px;color:var(--muted);">${formatDate(p.createdAt)}</span>
+        </div>
+        <div class="pdf-title">${esc(p.title)}</div>
+        ${p.note ? `<div class="pdf-note">${esc(p.note)}</div>` : ""}
+        <div class="pdf-actions">
+          <button class="btn btn-primary" style="flex:1;" data-preview-id="${esc(p.id)}" type="button">${ICON.eye}Preview</button>
+          <a class="btn btn-soft" style="flex:1;" href="${esc(p.downloadUrl)}" target="_blank" rel="noopener noreferrer">${ICON.dl}Download</a>
+          ${state.isAdmin ? `<button class="btn btn-danger" style="width:42px;padding:0;" data-delete-id="${esc(p.id)}" type="button" aria-label="Delete PDF">${ICON.trash}</button>` : ""}
+        </div>
+      </div>`;
+    }
+
+    function renderPdfListHtml(items) {
+      if (!items.length) {
+        return `<div class="card empty-state"><div style="font-size:30px;margin-bottom:6px;">📄</div><div style="font-weight:700;color:var(--text);margin-bottom:4px;">No PDFs found</div><div style="font-size:13px;">${state.isAdmin ? "Tap '+ Add PDF' below to upload from your iPad." : "Check back soon or clear filters."}</div></div>`;
+      }
+      if (state.pdfSubjectFilter === "ALL" && !state.pdfSearch.trim()) {
+        return SUBJECTS.map(s => {
+          const list = items.filter(p => p.subject === s.code);
+          if (!list.length) return "";
+          return `<div class="pdf-group-head"><span class="sec-title">${s.code} &middot; <span style="font-weight:500;color:var(--muted);font-size:13px;">${esc(s.name)}</span></span><span class="sec-hint">${list.length}</span></div>` + list.map(pdfCardHtml).join("");
+        }).join("");
+      }
+      return items.map(pdfCardHtml).join("");
+    }
+
+    function wirePdfCardEvents() {
+      const wrap = $("pdf-list-wrap");
+      if (!wrap) return;
+      wrap.querySelectorAll("[data-preview-id]").forEach(b => b.onclick = () => { const p = state.pdfs.find(x => x.id === b.dataset.previewId); if (p) openPdfPreviewModal(p); });
+      wrap.querySelectorAll("[data-delete-id]").forEach(b => b.onclick = () => {
+        const p = state.pdfs.find(x => x.id === b.dataset.deleteId);
+        if (p) openConfirmModal("Delete PDF?", `Remove "${p.title}" from the hub?`, "Delete", async () => {
+          try { await deleteDoc(doc(db, "pdfs", p.id)); showToast("PDF removed"); } catch (e) { showToast("Error: " + e.message); }
+        });
+      });
+    }
+
+    function renderProfile() {
+      const me = getMe(), ov = countStats(me.progress), isDark = getTheme() === "dark";
+      const needsVerify = state.isAdmin && state.user && !state.user.emailVerified;
+
+      $("tab-profile").innerHTML = `
+        <div class="card" style="display:flex;align-items:center;gap:14px;">
+          ${avatarHtml(me, 56)}
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span style="font-weight:800;font-size:17px;">${esc(me.name)}</span>${state.isAdmin ? `<span class="badge-admin">ADMIN</span>` : ""}</div>
+            <div style="font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(me.email)}</div>
+          </div>
+          <button id="btn-edit-name" class="btn btn-soft btn-sm" type="button">Edit</button>
+        </div>
+
+        ${needsVerify ? `<div class="alert-banner alert-warn"><strong>Verify your Admin Email</strong> to upload PDFs (or sign out and use <strong>Continue with Google</strong>).<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><button id="btn-send-verify" class="btn btn-primary btn-sm" type="button">Send Verification Email</button><button id="btn-refresh-verify" class="btn btn-soft btn-sm" type="button">I've Verified</button></div></div>` : ""}
+
+        <div class="card">
+          <div class="sec-head"><div class="sec-title">My Exam Stats</div></div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-num" style="color:var(--success);">${ov.done}</div><div class="stat-lbl">Completed</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--warning);">${ov.doing}</div><div class="stat-lbl">In Progress</div></div>
+            <div class="stat-box"><div class="stat-num">${ov.todo}</div><div class="stat-lbl">Not Started</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${ov.pct}%</div><div class="stat-lbl">Overall Done</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="setting-row"><div><div style="font-weight:700;">Dark Mode</div><div style="font-size:12px;color:var(--muted);">Easy on the eyes for night study</div></div><button id="btn-toggle-theme-switch" class="switch ${isDark ? "on" : ""}" type="button" aria-label="Toggle dark mode"></button></div>
+          <div class="setting-row"><div><div style="font-weight:700;">Install as App</div><div style="font-size:12px;color:var(--muted);">Add StudyHub icon to home screen</div></div><button id="btn-install-pwa" class="btn btn-soft btn-sm" type="button">${state.deferredInstallPrompt ? "Install Now" : "How to Install"}</button></div>
+          ${state.isAdmin ? `<div class="setting-row"><div><div style="font-weight:700;">Module Topic Names</div><div style="font-size:12px;color:var(--muted);">Optional labels for Modules 1–5</div></div><button id="btn-edit-syllabus" class="btn btn-soft btn-sm" type="button">Customize</button></div>` : ""}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button id="btn-reset-progress" class="btn btn-danger btn-block" type="button">Reset My Progress</button>
+          <button id="btn-sign-out" class="btn btn-soft btn-block" type="button">Sign Out</button>
+        </div>`;
+
+      $("btn-toggle-theme-switch").onclick = () => setTheme(isDark ? "light" : "dark");
+      $("btn-edit-name").onclick = openEditNameModal;
+      $("btn-install-pwa").onclick = async () => {
+        if (state.deferredInstallPrompt) { state.deferredInstallPrompt.prompt(); await state.deferredInstallPrompt.userChoice; state.deferredInstallPrompt = null; renderProfile(); }
+        else openInstallGuideModal();
+      };
+      if ($("btn-edit-syllabus")) $("btn-edit-syllabus").onclick = openSyllabusModal;
+      if ($("btn-send-verify")) $("btn-send-verify").onclick = async () => { try { await sendEmailVerification(state.user); showToast("Verification email sent!"); } catch (e) { showToast(e.message); } };
+      if ($("btn-refresh-verify")) $("btn-refresh-verify").onclick = async () => { await state.user.reload(); await state.user.getIdToken(true); renderProfile(); showToast(state.user.emailVerified ? "Email verified!" : "Not verified yet — click the link in your inbox."); };
+      $("btn-reset-progress").onclick = () => openConfirmModal("Reset All Progress?", "Resets all 25 of your modules back to Not Started.", "Reset", async () => {
+        try { await setDoc(doc(db, "users", state.user.uid), { progress:defaultProgress(), updatedAt:serverTimestamp() }, { merge:true }); showToast("Progress reset"); } catch (e) { showToast("Error: " + e.message); }
+      });
+      $("btn-sign-out").onclick = () => signOut(auth);
+    }
+
+    function openModal(html, full = false) {
+      const root = $("modal-root"); root.innerHTML = `<div class="sheet ${full ? "sheet-full" : ""}">${html}</div>`;
+      root.classList.remove("hidden"); root.onclick = e => { if (e.target === root) closeModal(); };
+    }
+    function closeModal() { const r = $("modal-root"); r.classList.add("hidden"); r.innerHTML = ""; }
+
+    function openConfirmModal(title, msg, okLabel, onOk) {
+      openModal(`<div class="sheet-handle"></div><div class="sheet-head"><div class="sheet-title">${esc(title)}</div><button id="m-close" class="icon-btn" type="button">&times;</button></div><p style="margin:0 0 18px;color:var(--muted);font-size:14px;">${esc(msg)}</p><div style="display:flex;gap:10px;"><button id="m-cancel" class="btn btn-soft" style="flex:1;" type="button">Cancel</button><button id="m-ok" class="btn btn-danger" style="flex:1;" type="button">${esc(okLabel)}</button></div>`);
+      $("m-close").onclick = $("m-cancel").onclick = closeModal;
+      $("m-ok").onclick = async () => { closeModal(); await onOk(); };
+    }
+
+    function openMemberModal(uid) {
+      const m = state.members.find(x => x.uid === uid); if (!m) return;
+      const ov = countStats(m.progress);
+      openModal(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div style="display:flex;align-items:center;gap:11px;">${avatarHtml(m, 42)}<div><div class="sheet-title">${esc(m.name)}</div><div style="font-size:12px;color:var(--muted);">${ov.done}/25 completed (${ov.pct}%)</div></div></div>
+          <button id="m-close" class="icon-btn" type="button">&times;</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${SUBJECTS.map(s => `<div style="background:var(--surface-2);border-radius:14px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong style="font-size:13.5px;">${s.code} <span style="font-weight:500;color:var(--muted);font-size:12px;">${esc(s.name)}</span></strong><span style="font-weight:750;font-size:12.5px;">${countStats(m.progress, s.code).done}/5</span></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${MODULES.map(mod => { const st = getStatus(m.progress, s.code, mod); return `<div class="mod-dot md-${st}" style="width:100%;height:32px;font-size:12px;">M${mod} ${st === "completed" ? "✓" : st === "in_progress" ? "◐" : "–"}</div>`; }).join("")}</div>
+          </div>`).join("")}
+        </div>`);
+      $("m-close").onclick = closeModal;
+    }
+
+    function openEditNameModal() {
+      openModal(`<div class="sheet-handle"></div><div class="sheet-head"><div class="sheet-title">Edit Display Name</div><button id="m-close" class="icon-btn" type="button">&times;</button></div><form id="edit-name-form"><div class="field"><label for="new-display-name">Name shown on Leaderboard</label><input id="new-display-name" class="input" type="text" maxlength="32" required value="${esc(getMe().name)}" /></div><button class="btn btn-primary btn-block" type="submit">Save Name</button></form>`);
+      $("m-close").onclick = closeModal;
+      $("edit-name-form").onsubmit = async e => {
+        e.preventDefault(); const name = $("new-display-name").value.trim(); if (!name) return;
+        try { await setDoc(doc(db, "users", state.user.uid), { name, updatedAt:serverTimestamp() }, { merge:true }); closeModal(); showToast("Name updated!"); } catch (err) { showToast("Error: " + err.message); }
+      };
+    }
+
+    $("btn-fab-add-pdf").onclick = openAddPdfModal;
+
+    function openAddPdfModal() {
+      let selSub = state.pdfSubjectFilter !== "ALL" ? state.pdfSubjectFilter : "PSC";
+      let selTag = state.pdfTagFilter !== "ALL" ? state.pdfTagFilter : "Notes";
+      let mode = "file";
+      let chosenFile = null;
+
+      openModal(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div class="sheet-title">Add Study PDF</div><button id="m-close" class="icon-btn" type="button">&times;</button></div>
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-pmode="file" type="button">Upload from iPad</button>
+          <button class="mode-tab" data-pmode="link" type="button">Paste Drive Link</button>
+        </div>
+        <form id="add-pdf-form">
+          <div id="pane-file">
+            ${!HAS_UPLOADER ? `<div class="alert-banner alert-warn" style="margin-bottom:13px;font-size:12.5px;"><strong>1-Time Setup Needed:</strong> Deploy the Apps Script uploader and paste its URL into <code>uploadScriptUrl</code> inside <code>index.html</code> to upload straight from iPad Files!</div>` : ""}
+            <div class="field">
+              <label>Pick PDF from iPad / iCloud Files (up to 25 MB)</label>
+              <label id="file-drop-zone" class="file-drop" for="pdf-file-input">
+                <span style="font-size:24px;">📁</span>
+                <strong id="file-drop-label" style="font-size:14px;">Tap to Choose PDF File</strong>
+                <span id="file-drop-sub" style="font-size:12px;color:var(--muted);">Uploads directly to your Google Drive &amp; shares with squad</span>
+              </label>
+              <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </div>
+          </div>
+
+          <div id="pane-link" class="hidden">
+            <div class="field">
+              <label for="pdf-url">Google Drive or PDF Link</label>
+              <input id="pdf-url" class="input" type="url" placeholder="https://drive.google.com/file/d/..." />
+              <div id="pdf-url-hint" style="font-size:12px;color:var(--muted);">Paste link — preview &amp; download URLs auto-generated.</div>
+            </div>
+          </div>
+
+          <div class="field"><label for="pdf-title">Title</label><input id="pdf-title" class="input" type="text" placeholder="e.g. Unit 3 AC Circuits Solved Notes" required /></div>
+          <div class="field"><label>Subject</label>${chipRow("data-msub", selSub, "", SUBJECTS.map(s => ({ val:s.code, label:s.code })))}</div>
+          <div class="field"><label>Tag</label>${chipRow("data-mtag", selTag, "", PDF_TAGS.map(t => ({ val:t, label:t })))}</div>
+          <div class="field"><label for="pdf-note">Short Note (optional)</label><input id="pdf-note" class="input" type="text" placeholder="e.g. Covers Module 2 &amp; 3 sums" /></div>
+          <button id="btn-save-pdf" class="btn btn-primary btn-block" type="submit">Upload &amp; Publish PDF</button>
+        </form>`);
+
+      $("m-close").onclick = closeModal;
+      document.querySelectorAll("[data-pmode]").forEach(b => b.onclick = () => {
+        mode = b.dataset.pmode;
+        document.querySelectorAll("[data-pmode]").forEach(x => x.classList.toggle("active", x === b));
+        $("pane-file").classList.toggle("hidden", mode !== "file");
+        $("pane-link").classList.toggle("hidden", mode !== "link");
+        $("btn-save-pdf").textContent = mode === "file" ? "Upload & Publish PDF" : "Publish PDF Link";
+      });
+      document.querySelectorAll("[data-msub]").forEach(b => b.onclick = () => { selSub = b.dataset.msub; document.querySelectorAll("[data-msub]").forEach(x => x.classList.toggle("active", x === b)); });
+      document.querySelectorAll("[data-mtag]").forEach(b => b.onclick = () => { selTag = b.dataset.mtag; document.querySelectorAll("[data-mtag]").forEach(x => x.classList.toggle("active", x === b)); });
+
+      $("pdf-file-input").onchange = () => {
+        const f = $("pdf-file-input").files?.[0];
+        if (!f) return;
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        if (f.size > 25 * 1024 * 1024) {
+          chosenFile = null;
+          $("file-drop-zone").classList.remove("has-file");
+          $("file-drop-label").textContent = "File is too large (" + mb + " MB)";
+          $("file-drop-sub").textContent = "Direct upload supports up to 25 MB. Upload via Drive app & use 'Paste Drive Link'.";
+          return showToast("Max 25 MB for direct upload");
+        }
+        chosenFile = f;
+        $("file-drop-zone").classList.add("has-file");
+        $("file-drop-label").textContent = f.name;
+        $("file-drop-sub").textContent = mb + " MB · Ready to upload";
+        if (!$("pdf-title").value.trim()) {
+          $("pdf-title").value = f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+        }
+      };
+
+      $("pdf-url").oninput = () => {
+        const val = $("pdf-url").value.trim(), hint = $("pdf-url-hint"), res = parsePdfUrl(val);
+        if (!val) { hint.style.color = "var(--muted)"; hint.textContent = "Paste link — preview & download URLs auto-generated."; }
+        else if (res.error) { hint.style.color = "var(--danger)"; hint.textContent = res.error; }
+        else { hint.style.color = "var(--success)"; hint.textContent = res.type === "drive" ? "Google Drive file detected! Preview + download ready." : "Direct PDF link detected! Preview + download ready."; }
+      };
+
+      $("add-pdf-form").onsubmit = async e => {
+        e.preventDefault();
+        const title = $("pdf-title").value.trim(), note = $("pdf-note").value.trim();
+        const btn = $("btn-save-pdf");
+        btn.disabled = true;
+
+        try {
+          let docData;
+          if (mode === "file") {
+            if (!HAS_UPLOADER) throw new Error("Paste your Apps Script URL into index.html first (or switch to Paste Drive Link).");
+            if (!chosenFile) throw new Error("Tap 'Choose PDF File' to select a PDF from your iPad.");
+
+            btn.textContent = "Reading PDF...";
+            const base64 = await readFileAsBase64(chosenFile);
+            const idToken = await state.user.getIdToken();
+
+            btn.textContent = "Uploading to Drive...";
+            const res = await fetch(UPLOAD_URL, {
+              method: "POST",
+              redirect: "follow",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ idToken, fileName: chosenFile.name, base64 })
+            });
+            const txt = await res.text();
+            let out;
+            try { out = JSON.parse(txt); } catch { throw new Error("Uploader returned HTML — verify Apps Script is deployed with 'Who has access: Anyone'."); }
+            if (!out.ok) throw new Error(out.error || "Drive upload failed.");
+            docData = {
+              title, subject: selSub, tag: selTag, note,
+              rawUrl: out.rawUrl, previewUrl: out.previewUrl, downloadUrl: out.downloadUrl, driveId: out.driveId,
+              uploadedBy: state.user.email || "", createdAt: serverTimestamp()
+            };
+          } else {
+            const parsed = parsePdfUrl($("pdf-url").value);
+            if (parsed.error) throw new Error(parsed.error);
+            docData = {
+              title, subject: selSub, tag: selTag, note,
+              rawUrl: parsed.rawUrl, previewUrl: parsed.previewUrl, downloadUrl: parsed.downloadUrl, driveId: parsed.driveId,
+              uploadedBy: state.user.email || "", createdAt: serverTimestamp()
+            };
+          }
+
+          btn.textContent = "Saving to Hub...";
+          await addDoc(collection(db, "pdfs"), docData);
+          closeModal();
+          showToast("PDF published!");
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+          btn.textContent = mode === "file" ? "Upload & Publish PDF" : "Publish PDF Link";
+        }
+      };
+    }
+
+    function openPdfPreviewModal(pdf) {
+      openModal(`
+        <div class="sheet-head" style="margin-bottom:10px;flex-shrink:0;">
+          <div style="min-width:0;flex:1;"><div style="font-weight:750;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(pdf.title)}</div><div style="font-size:11.5px;color:var(--muted);">${esc(pdf.subject)} &middot; ${esc(pdf.tag)}</div></div>
+          <a class="btn btn-soft btn-sm" href="${esc(pdf.downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a>
+          <button id="m-close" class="icon-btn" style="width:36px;height:36px;" type="button">&times;</button>
+        </div>
+        <div class="pdf-frame-wrap"><div id="frame-loader" class="frame-loading"><div class="spinner"></div><div style="font-size:12.5px;">Loading preview...</div></div><iframe id="pdf-iframe" class="pdf-frame" src="${esc(pdf.previewUrl)}" allow="autoplay"></iframe></div>
+        <div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;flex-shrink:0;">Blank preview? Tap <strong>Download</strong> above or set Drive sharing to "Anyone with the link".</div>`, true);
+      $("m-close").onclick = closeModal;
+      $("pdf-iframe").onload = () => { const l = $("frame-loader"); if (l) l.classList.add("hidden"); };
+    }
+
+    function openSyllabusModal() {
+      let activeSub = "PSC"; const draft = JSON.parse(JSON.stringify(state.syllabus || {}));
+      function renderBody() {
+        openModal(`
+          <div class="sheet-handle"></div>
+          <div class="sheet-head"><div class="sheet-title">Customize Module Titles</div><button id="m-close" class="icon-btn" type="button">&times;</button></div>
+          <div style="margin-bottom:12px;">${chipRow("data-ssub", activeSub, "", SUBJECTS.map(s => ({ val:s.code, label:s.code })))}</div>
+          <form id="syl-form">${MODULES.map(m => `<div class="field"><label>Module ${m} Topic</label><input class="input" data-smod="${m}" type="text" placeholder="e.g. Chapter name (optional)" value="${esc(draft?.[activeSub]?.[m] || "")}" /></div>`).join("")}<button class="btn btn-primary btn-block" type="submit">Save for Entire Team</button></form>`);
+        $("m-close").onclick = closeModal;
+        const saveDraft = () => { if (!draft[activeSub]) draft[activeSub] = {}; document.querySelectorAll("[data-smod]").forEach(i => { draft[activeSub][i.dataset.smod] = i.value.trim(); }); };
+        document.querySelectorAll("[data-ssub]").forEach(b => b.onclick = () => { saveDraft(); activeSub = b.dataset.ssub; renderBody(); });
+        $("syl-form").onsubmit = async e => { e.preventDefault(); saveDraft(); try { await setDoc(doc(db, "config", "syllabus"), draft); closeModal(); showToast("Module topics updated!"); } catch (err) { showToast("Error: " + err.message); } };
+      }
+      renderBody();
+    }
+
+    function openInstallGuideModal() {
+      openModal(`
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div class="sheet-title">Add StudyHub to Home Screen</div><button id="m-close" class="icon-btn" type="button">&times;</button></div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
+          <div style="background:var(--surface-2);padding:13px;border-radius:14px;"><strong>Android (Chrome)</strong><br/>Tap <strong>⋮</strong> (top-right) &rarr; <strong>Add to Home screen</strong> &rarr; <strong>Install</strong>.</div>
+          <div style="background:var(--surface-2);padding:13px;border-radius:14px;"><strong>iPhone / iPad (Safari)</strong><br/>Open this link in <strong>Safari</strong> &rarr; tap <strong>Share</strong> (&uarr;) &rarr; <strong>Add to Home Screen</strong>.</div>
+        </div>`);
+      $("m-close").onclick = closeModal;
+    }
+  </script>
+</body>
+</html>
